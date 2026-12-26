@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de renta pasiva híbrida — InversorHibrido</title>
+<meta name="description" content="Simula cuánto podrían generar dividendos, staking y liquidity pools combinados. Supuestos editables, sin promesas.">
+<style>
+:root{--navy:#0a1628;--navy2:#12233f;--gold:#e8b64c;--cream:#f5eedd;--muted:#b9c4d6;--line:rgba(232,182,76,.4)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(1200px 600px at 50% -10%,#1b335c 0%,var(--navy) 55%);color:var(--cream);font-family:Georgia,'Times New Roman',serif;line-height:1.55;padding:2.2rem 1.1rem 3rem}
+main{max-width:760px;margin:0 auto}
+.eyebrow{font-family:Helvetica,Arial,sans-serif;letter-spacing:.25em;text-transform:uppercase;font-size:.72rem;color:var(--gold);text-align:center}
+h1{font-size:2.35rem;line-height:1.15;text-align:center;margin:.6rem 0 .4rem}
+.sub{text-align:center;color:var(--muted);font-style:italic;margin-bottom:1.8rem}
+.panel{background:linear-gradient(160deg,var(--navy2),#0d1c33);border:1px solid var(--line);border-radius:16px;padding:1.3rem;margin:1rem 0}
+label{font-family:Helvetica,Arial,sans-serif;font-size:.88rem;color:var(--muted);display:block;margin-bottom:.35rem}
+input{width:100%;background:#081222;color:var(--cream);border:1px solid var(--line);border-radius:10px;padding:.7rem .8rem;font-size:1.05rem;font-family:Helvetica,Arial,sans-serif}
+input:focus{outline:2px solid var(--gold);outline-offset:1px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem}
+.leg{border-top:1px solid var(--line);padding-top:1rem;margin-top:1rem}
+.leg h2{font-size:1.15rem;color:var(--gold);font-family:Helvetica,Arial,sans-serif;margin-bottom:.7rem}
+.leg .grid{grid-template-columns:1fr 1fr}
+.out{font-family:Helvetica,Arial,sans-serif;color:var(--muted);margin-top:.6rem;font-size:.92rem}
+.out b{color:var(--cream)}
+.total{text-align:center;border:2px solid var(--gold);border-radius:16px;padding:1.5rem 1rem;margin:1.4rem 0;background:linear-gradient(160deg,#1b335c,#0d1c33)}
+.total .big{font-size:3rem;color:var(--gold);font-weight:bold;line-height:1.1}
+.total p{color:var(--muted)}
+.warn{color:#f0c9a0;font-family:Helvetica,Arial,sans-serif;font-size:.9rem;text-align:center;min-height:1.4em}
+.bars{margin-top:1rem}
+.bar-row{display:grid;grid-template-columns:52px 1fr 92px;gap:.6rem;align-items:center;font-family:Helvetica,Arial,sans-serif;font-size:.85rem;color:var(--muted);margin:.45rem 0}
+.track{height:14px;background:#081222;border-radius:999px;overflow:hidden;border:1px solid rgba(185,196,214,.25)}
+.fill{height:100%;background:linear-gradient(90deg,#b98a2e,var(--gold));border-radius:999px;min-width:2px}
+.notice{margin-top:1.6rem;border:1px solid var(--line);border-radius:12px;padding:1rem 1.2rem;font-family:Helvetica,Arial,sans-serif;font-size:.85rem;color:var(--muted);text-align:center}
+a{color:var(--gold)}
+</style>
+</head>
+<body>
+<main>
+<p class="eyebrow">InversorHibrido · Herramienta gratuita</p>
+<h1>Calculadora de renta pasiva híbrida</h1>
+<p class="sub">Dividendos + staking + liquidity pools. Cambia los supuestos y mira qué saldría: sin humo y sin promesas.</p>
+
+<section class="panel" aria-label="Datos de la simulación">
+<div class="grid">
+<div><label for="capital">Capital inicial (€)</label><input id="capital" type="number" min="0" step="100" value="10000"></div>
+<div><label for="monthly">Aportación mensual (€)</label><input id="monthly" type="number" min="0" step="10" value="100"></div>
+<div><label for="years">Años reinvirtiendo</label><input id="years" type="number" min="1" max="40" step="1" value="5"></div>
+</div>
+
+<div class="leg">
+<h2>1 · Dividendos <span style="color:var(--muted);font-weight:normal">— la calma</span></h2>
+<div class="grid">
+<div><label for="wDiv">% del capital</label><input id="wDiv" type="number" min="0" max="100" step="1" value="50"></div>
+<div><label for="yDiv">Rentabilidad anual supuesta (%)</label><input id="yDiv" type="number" min="0" step="0.1" value="4"></div>
+</div>
+<p class="out" id="outDiv"></p>
+</div>
+
+<div class="leg">
+<h2>2 · Staking <span style="color:var(--muted);font-weight:normal">— el equilibrio</span></h2>
+<div class="grid">
+<div><label for="wStk">% del capital</label><input id="wStk" type="number" min="0" max="100" step="1" value="25"></div>
+<div><label for="yStk">Rentabilidad anual supuesta (%)</label><input id="yStk" type="number" min="0" step="0.1" value="6"></div>
+</div>
+<p class="out" id="outStk"></p>
+</div>
+
+<div class="leg">
+<h2>3 · Liquidity pools <span style="color:var(--muted);font-weight:normal">— el riesgo</span></h2>
+<div class="grid">
+<div><label for="wPool">% del capital</label><input id="wPool" type="number" min="0" max="100" step="1" value="25"></div>
+<div><label for="yPool">Rentabilidad anual supuesta (%)</label><input id="yPool" type="number" min="0" step="0.1" value="15"></div>
+</div>
+<p class="out" id="outPool"></p>
+</div>
+<p class="warn" id="warn" role="status"></p>
+</section>
+
+<section class="total" aria-live="polite">
+<p>Con esos supuestos generarías, de media</p>
+<div class="big" id="monthlyIncome">—</div>
+<p id="summary"></p>
+<p id="goal"></p>
+</section>
+
+<section class="panel">
+<h2 style="color:var(--gold);font-size:1.25rem;margin-bottom:.4rem">Si reinviertes y sigues aportando</h2>
+<p style="color:var(--muted)" id="projectionText"></p>
+<div class="bars" id="bars"></div>
+</section>
+
+<p class="notice">Simulación educativa, no asesoramiento financiero. Las rentabilidades son supuestos que tú introduces: en la práctica varían, el staking y las pools pueden perder valor aunque paguen recompensas, y no se incluyen impuestos ni comisiones. Invertir conlleva riesgo de pérdida.<br><br><a href="https://marabao79.github.io/Inversorhibrido/">Volver a la guía del sistema híbrido</a> · <a href="https://x.com/InversorHibrido">@InversorHibrido en X</a></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const eur=n=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n);
+const eur2=n=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
+const num=id=>Math.max(0,parseFloat($(id).value)||0);
+function calc(){
+  const capital=num('capital'), monthly=num('monthly'), years=Math.min(40,Math.max(1,Math.round(num('years')||1)));
+  const legs=[
+    {w:num('wDiv'),y:num('yDiv')/100,out:'outDiv'},
+    {w:num('wStk'),y:num('yStk')/100,out:'outStk'},
+    {w:num('wPool'),y:num('yPool')/100,out:'outPool'}
+  ];
+  const wSum=legs.reduce((s,l)=>s+l.w,0);
+  $('warn').textContent = Math.abs(wSum-100)>0.01 ? `Ojo: tus porcentajes suman ${wSum.toLocaleString('es-ES')} %, no 100 %. Ajusto el cálculo a lo que has puesto.` : '';
+  let annual=0;
+  legs.forEach(l=>{
+    const invested=capital*l.w/100, inc=invested*l.y; annual+=inc;
+    $(l.out).innerHTML=`<b>${eur(invested)}</b> invertidos → <b>${eur2(inc/12)}/mes</b> de media con ese supuesto.`;
+  });
+  const blended = capital>0 ? annual/capital : 0;
+  $('monthlyIncome').textContent = eur2(annual/12)+'/mes';
+  $('summary').textContent = `${eur(annual)} al año · rentabilidad combinada supuesta del ${(blended*100).toLocaleString('es-ES',{maximumFractionDigits:2})} % sobre ${eur(capital)}.`;
+  $('goal').textContent = blended>0 ? `Para llegar a 100 €/mes con esa misma mezcla harían falta unos ${eur(1200/blended)} de capital.` : '';
+  // Proyección: rendimiento mensual constante sobre el saldo + aportación a fin de mes.
+  const r=Math.pow(1+blended,1/12)-1;
+  let balance=capital; const yearly=[];
+  for(let y=1;y<=years;y++){
+    for(let m=0;m<12;m++){ balance=balance*(1+r)+monthly; }
+    yearly.push(balance);
+  }
+  const contributed=capital+monthly*12*years;
+  $('projectionText').textContent=`En ${years} ${years===1?'año':'años'} habrías aportado ${eur(contributed)} en total y, si el supuesto se mantuviera constante (no lo hará), el saldo sería de unos ${eur(balance)}, generando entonces unos ${eur2(balance*blended/12)}/mes.`;
+  const max=Math.max(...yearly,1);
+  $('bars').innerHTML=yearly.map((b,i)=>`<div class="bar-row"><span>Año ${i+1}</span><div class="track"><div class="fill" style="width:${Math.max(2,b/max*100)}%"></div></div><span>${eur(b)}</span></div>`).join('');
+}
+document.querySelectorAll('input').forEach(i=>i.addEventListener('input',calc));
+calc();
+</script>
+</body>
+</html>
